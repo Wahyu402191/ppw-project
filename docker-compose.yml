@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  ppw-project:
+    build: .
+    container_name: ppw-project-app
+    ports:
+      - "9030:5000"  # Port 9030 untuk akses eksternal, 5000 internal container
+    environment:
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    volumes:
+      - ./logs:/app/logs  # Optional: for logging
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:5000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+# Network configuration (optional)
+networks:
+  default:
+    name: ppw-network

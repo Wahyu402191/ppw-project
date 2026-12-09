@@ -21,7 +21,7 @@ body {
 /* Header */
 header {
     text-align: center;
-    margin-bottom: 40px;
+    margin-bottom: 30px;
     padding: 40px 30px;
     background: rgba(255, 255, 255, 0.03);
     border-radius: 15px;
@@ -44,6 +44,60 @@ header p {
     color: #a0aec0;
     font-size: 1.1em;
     font-weight: 300;
+}
+
+/* Tab Navigation */
+.tab-navigation {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 30px;
+    justify-content: center;
+}
+
+.tab-btn {
+    padding: 15px 30px;
+    font-size: 1.1em;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.05);
+    color: #a0aec0;
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tab-btn span {
+    font-size: 1.3em;
+}
+
+.tab-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(102, 126, 234, 0.5);
+}
+
+.tab-btn.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+}
+
+/* Tab Content */
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 /* Input Section */
@@ -347,5 +401,240 @@ header p {
         flex-direction: column;
         text-align: center;
         gap: 10px;
+    }
+}
+
+
+/* Journal Analysis Styles */
+.journal-input-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+#journalInput {
+    width: 100%;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    border-radius: 10px;
+    color: #ffffff;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9em;
+    resize: vertical;
+}
+
+#journalInput:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 15px rgba(102, 126, 234, 0.3);
+}
+
+.secondary-btn {
+    padding: 12px 25px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border: 2px solid rgba(102, 126, 234, 0.4);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    align-self: flex-end;
+}
+
+.secondary-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(102, 126, 234, 0.6);
+}
+
+.manual-input-section {
+    margin-top: 30px;
+    padding: 25px;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 10px;
+    border: 1px solid rgba(102, 126, 234, 0.2);
+}
+
+.manual-input-section h4 {
+    margin-bottom: 20px;
+    color: #667eea;
+    font-size: 1.2em;
+}
+
+.form-group {
+    display: grid;
+    grid-template-columns: 1fr 2fr 2fr auto;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.form-group input {
+    padding: 12px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 0.95em;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.add-btn {
+    padding: 12px 25px;
+    background: linear-gradient(135deg, #50fa7b 0%, #2ecc71 100%);
+    color: #0a0e27;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: all 0.3s ease;
+}
+
+.add-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(80, 250, 123, 0.4);
+}
+
+.journal-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.journal-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 8px;
+    margin-bottom: 10px;
+    border-left: 3px solid #667eea;
+}
+
+.journal-item-content {
+    flex: 1;
+    color: #ffffff;
+}
+
+.journal-refs {
+    color: #a0aec0;
+    font-size: 0.85em;
+    margin-left: 10px;
+}
+
+.remove-btn {
+    padding: 8px 12px;
+    background: rgba(255, 107, 107, 0.2);
+    color: #ff6b6b;
+    border: 1px solid rgba(255, 107, 107, 0.4);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.remove-btn:hover {
+    background: rgba(255, 107, 107, 0.3);
+    transform: scale(1.1);
+}
+
+.primary-btn {
+    width: 100%;
+    padding: 18px;
+    margin-top: 25px;
+    font-size: 1.1em;
+    font-weight: 700;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+}
+
+.primary-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.graph-controls {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.control-btn {
+    padding: 10px 20px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #a0aec0;
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+}
+
+.control-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.control-btn.active {
+    background: rgba(102, 126, 234, 0.3);
+    color: #ffffff;
+    border-color: #667eea;
+}
+
+.legend-citation {
+    display: inline-block;
+    width: 40px;
+    height: 3px;
+    background: rgba(100, 150, 255, 0.8);
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+.legend-cocitation {
+    display: inline-block;
+    width: 40px;
+    height: 3px;
+    background: rgba(80, 250, 123, 0.8);
+    vertical-align: middle;
+    margin-right: 8px;
+    background-image: repeating-linear-gradient(
+        90deg,
+        rgba(80, 250, 123, 0.8),
+        rgba(80, 250, 123, 0.8) 5px,
+        transparent 5px,
+        transparent 10px
+    );
+}
+
+/* Responsive for journal features */
+@media (max-width: 768px) {
+    .tab-navigation {
+        flex-direction: column;
+    }
+    
+    .tab-btn {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .form-group {
+        grid-template-columns: 1fr;
+    }
+    
+    .graph-controls {
+        flex-direction: column;
     }
 }

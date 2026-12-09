@@ -1,5 +1,6 @@
 from flask import Flask, render_template, request, jsonify
 from crawler import WebCrawler
+from journal_analyzer import JournalAnalyzer
 import json
 
 app = Flask(__name__)
@@ -43,6 +44,37 @@ def crawl():
         print(f"Error: {str(e)}")
         return jsonify({'error': str(e)}), 500
 
+@app.route('/analyze-journals', methods=['POST'])
+def analyze_journals():
+    """Endpoint untuk analisis ko-sitasi jurnal"""
+    try:
+        data = request.get_json()
+        journals_data = data.get('journals', [])
+        
+        if not journals_data:
+            return jsonify({'error': 'Data jurnal tidak boleh kosong'}), 400
+        
+        # Inisialisasi analyzer
+        analyzer = JournalAnalyzer()
+        
+        # Tambahkan data jurnal
+        for journal in journals_data:
+            journal_id = journal.get('id')
+            title = journal.get('title')
+            references = journal.get('references', [])
+            
+            if journal_id and title:
+                analyzer.add_journal(journal_id, title, references)
+        
+        # Hitung ko-sitasi
+        results = analyzer.analyze()
+        
+        return jsonify(results)
+    
+    except Exception as e:
+        print(f"Error: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
 @app.route('/health')
 def health():
     """Health check endpoint"""
@@ -50,7 +82,7 @@ def health():
 
 if __name__ == '__main__':
     print("=" * 50)
-    print("Web Crawling & PageRank Analysis")
+    print("Web Analysis & Journal Co-Citation System")
     print("=" * 50)
     print("Server running on http://localhost:5000")
     print("=" * 50)

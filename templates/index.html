@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Web Crawling & PageRank Analysis</title>
+    <title>Web Analysis & Journal Co-Citation System</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <!-- Vis.js untuk visualisasi graph -->
     <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
@@ -12,76 +12,175 @@
     <div class="container">
         <!-- Header -->
         <header>
-            <h1>Web Crawling & PageRank Analysis</h1>
+            <h1>Web Analysis & Journal Co-Citation System</h1>
             <p>Mata Kuliah: Pencarian & Penambangan Web</p>
         </header>
 
-        <!-- Input Section -->
-        <div class="input-section">
-            <div class="input-group">
-                <input 
-                    type="text" 
-                    id="urlInput" 
-                    placeholder="Masukkan URL website (contoh: wikipedia.org)"
-                    value="wikipedia.org"
-                />
-                <button id="crawlBtn" onclick="startCrawl()">
-                    <span id="btnText">Start Crawling</span>
-                    <span id="btnLoader" class="hidden">Processing...</span>
+        <!-- Tab Navigation -->
+        <div class="tab-navigation">
+            <button class="tab-btn active" onclick="switchTab('webcrawler')">
+                <span>🌐</span> Web Crawler & PageRank
+            </button>
+            <button class="tab-btn" onclick="switchTab('journal')">
+                <span>📚</span> Journal Co-Citation Analysis
+            </button>
+        </div>
+
+        <!-- Web Crawler Tab -->
+        <div id="webcrawler-tab" class="tab-content active">
+            <!-- Input Section -->
+            <div class="input-section">
+                <div class="input-group">
+                    <input 
+                        type="text" 
+                        id="urlInput" 
+                        placeholder="Masukkan URL website (contoh: wikipedia.org)"
+                        value="wikipedia.org"
+                    />
+                    <button id="crawlBtn" onclick="startCrawl()">
+                        <span id="btnText">Start Crawling</span>
+                        <span id="btnLoader" class="hidden">Processing...</span>
+                    </button>
+                </div>
+                <p class="info-text">
+                    Depth: 2 levels | Max URLs: 100 | Optimized for performance
+                </p>
+            </div>
+
+            <!-- Status Section -->
+            <div id="statusSection" class="status-section hidden">
+                <div class="status-card">
+                    <h3>Crawling Status</h3>
+                    <p id="statusText">Initiating web crawler...</p>
+                    <div class="progress-bar">
+                        <div id="progressFill" class="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Section -->
+            <div id="statsSection" class="stats-section hidden">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalUrls">0</div>
+                        <div class="stat-label">Total URLs</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalLinks">0</div>
+                        <div class="stat-label">Total Links</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="maxDepth">0</div>
+                        <div class="stat-label">Max Depth</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Graph Visualization -->
+            <div id="graphSection" class="graph-section hidden">
+                <h2>Website Network Graph</h2>
+                <div id="network" class="network-container"></div>
+                <div class="legend">
+                    <h4>Legend</h4>
+                    <p>Node size represents PageRank importance</p>
+                    <p>Arrows show link direction between websites</p>
+                    <p>Colors indicate different clusters</p>
+                </div>
+            </div>
+
+            <!-- PageRank Results -->
+            <div id="resultsSection" class="results-section hidden">
+                <h2>Top 10 Websites by PageRank</h2>
+                <div id="topPages" class="top-pages"></div>
+            </div>
+        </div>
+
+        <!-- Journal Analysis Tab -->
+        <div id="journal-tab" class="tab-content">
+            <!-- Journal Input Section -->
+            <div class="input-section">
+                <h3>📝 Input Journal Data</h3>
+                <div class="journal-input-container">
+                    <textarea 
+                        id="journalInput" 
+                        placeholder="Paste journal data in JSON format or use the form below..."
+                        rows="8"
+                    ></textarea>
+                    <button onclick="loadSampleData()" class="secondary-btn">Load Sample Data</button>
+                </div>
+                
+                <div class="manual-input-section">
+                    <h4>Or Add Journals Manually</h4>
+                    <div class="form-group">
+                        <input type="text" id="journalId" placeholder="Journal ID (e.g., J1)">
+                        <input type="text" id="journalTitle" placeholder="Journal Title">
+                        <input type="text" id="journalRefs" placeholder="References (comma-separated, e.g., J2,J3,J4)">
+                        <button onclick="addJournalManual()" class="add-btn">➕ Add Journal</button>
+                    </div>
+                    <div id="journalList" class="journal-list"></div>
+                </div>
+
+                <button id="analyzeBtn" onclick="analyzeJournals()" class="primary-btn">
+                    <span id="analyzeBtnText">🔍 Analyze Co-Citation</span>
+                    <span id="analyzeBtnLoader" class="hidden">Analyzing...</span>
                 </button>
             </div>
-            <p class="info-text">
-                Depth: 2 levels | Max URLs: 100 | Optimized for performance
-            </p>
-        </div>
 
-        <!-- Status Section -->
-        <div id="statusSection" class="status-section hidden">
-            <div class="status-card">
-                <h3>Crawling Status</h3>
-                <p id="statusText">Initiating web crawler...</p>
-                <div class="progress-bar">
-                    <div id="progressFill" class="progress-fill"></div>
+            <!-- Journal Status Section -->
+            <div id="journalStatusSection" class="status-section hidden">
+                <div class="status-card">
+                    <h3>Analysis Status</h3>
+                    <p id="journalStatusText">Processing journals...</p>
+                    <div class="progress-bar">
+                        <div id="journalProgressFill" class="progress-fill"></div>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Statistics Section -->
-        <div id="statsSection" class="stats-section hidden">
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-value" id="totalUrls">0</div>
-                    <div class="stat-label">Total URLs</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value" id="totalLinks">0</div>
-                    <div class="stat-label">Total Links</div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-value" id="maxDepth">0</div>
-                    <div class="stat-label">Max Depth</div>
+            <!-- Journal Statistics -->
+            <div id="journalStatsSection" class="stats-section hidden">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalJournals">0</div>
+                        <div class="stat-label">Total Journals</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalCitations">0</div>
+                        <div class="stat-label">Total Citations</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalCocitations">0</div>
+                        <div class="stat-label">Co-Citations</div>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Graph Visualization -->
-        <div id="graphSection" class="graph-section hidden">
-            <h2>Website Network Graph</h2>
-            <div id="network" class="network-container"></div>
-            <div class="legend">
-                <h4>Legend</h4>
-                <p>Node size represents PageRank importance</p>
-                <p>Arrows show link direction between websites</p>
-                <p>Colors indicate different clusters</p>
+            <!-- Journal Graph Visualization -->
+            <div id="journalGraphSection" class="graph-section hidden">
+                <h2>Journal Citation Network</h2>
+                <div class="graph-controls">
+                    <button onclick="toggleEdgeType('citation')" class="control-btn active" id="citationBtn">
+                        Show Citations
+                    </button>
+                    <button onclick="toggleEdgeType('cocitation')" class="control-btn active" id="cocitationBtn">
+                        Show Co-Citations
+                    </button>
+                </div>
+                <div id="journalNetwork" class="network-container"></div>
+                <div class="legend">
+                    <h4>Legend</h4>
+                    <p><span class="legend-citation">━━</span> Citation links (blue)</p>
+                    <p><span class="legend-cocitation">━━</span> Co-citation links (green, dashed)</p>
+                    <p>Node size represents citation frequency</p>
+                </div>
+            </div>
+
+            <!-- Co-Citation Results -->
+            <div id="journalResultsSection" class="results-section hidden">
+                <h2>Top 10 Journals by Co-Citation Score</h2>
+                <div id="topJournals" class="top-pages"></div>
             </div>
         </div>
-
-        <!-- PageRank Results -->
-        <div id="resultsSection" class="results-section hidden">
-            <h2>Top 10 Websites by PageRank</h2>
-            <div id="topPages" class="top-pages"></div>
-        </div>
-
 
         <!-- Error Section -->
         <div id="errorSection" class="error-section hidden">

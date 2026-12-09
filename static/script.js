@@ -1,4 +1,32 @@
 let network = null;
+let journalNetwork = null;
+let currentJournals = [];
+let showCitations = true;
+let showCocitations = true;
+
+// ============= TAB SWITCHING =============
+function switchTab(tabName) {
+    // Hide all tabs
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    // Remove active from all buttons
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // Show selected tab
+    document.getElementById(`${tabName}-tab`).classList.add('active');
+    
+    // Add active to clicked button
+    event.target.closest('.tab-btn').classList.add('active');
+    
+    // Hide errors when switching
+    document.getElementById('errorSection').classList.add('hidden');
+}
+
+// ============= WEB CRAWLER FUNCTIONS =============
 
 // Fungsi untuk memulai crawling
 async function startCrawl() {
@@ -296,3 +324,444 @@ document.getElementById('urlInput').addEventListener('keypress', function(e) {
         startCrawl();
     }
 });
+
+
+// ============= JOURNAL ANALYSIS FUNCTIONS =============
+
+function loadSampleData() {
+    const sampleData = [
+        {
+            id: "J1",
+            title: "Machine Learning in Healthcare",
+            references: ["J5", "J6", "J7"]
+        },
+        {
+            id: "J2",
+            title: "Deep Learning Applications",
+            references: ["J5", "J6", "J8"]
+        },
+        {
+            id: "J3",
+            title: "Neural Networks for Image Recognition",
+            references: ["J5", "J7", "J9"]
+        },
+        {
+            id: "J4",
+            title: "Natural Language Processing",
+            references: ["J6", "J8", "J10"]
+        },
+        {
+            id: "J5",
+            title: "Introduction to Artificial Intelligence",
+            references: []
+        },
+        {
+            id: "J6",
+            title: "Statistical Learning Theory",
+            references: []
+        },
+        {
+            id: "J7",
+            title: "Computer Vision Fundamentals",
+            references: []
+        },
+        {
+            id: "J8",
+            title: "Pattern Recognition Methods",
+            references: []
+        },
+        {
+            id: "J9",
+            title: "Convolutional Neural Networks",
+            references: ["J5", "J7"]
+        },
+        {
+            id: "J10",
+            title: "Recurrent Neural Networks",
+            references: ["J5", "J6"]
+        }
+    ];
+    
+    document.getElementById('journalInput').value = JSON.stringify(sampleData, null, 2);
+    currentJournals = sampleData;
+    updateJournalList();
+}
+
+function addJournalManual() {
+    const id = document.getElementById('journalId').value.trim();
+    const title = document.getElementById('journalTitle').value.trim();
+    const refs = document.getElementById('journalRefs').value.trim();
+    
+    if (!id || !title) {
+        showError('Please fill in Journal ID and Title!');
+        return;
+    }
+    
+    const references = refs ? refs.split(',').map(r => r.trim()) : [];
+    
+    const journal = {
+        id: id,
+        title: title,
+        references: references
+    };
+    
+    // Check if journal already exists
+    const existingIndex = currentJournals.findIndex(j => j.id === id);
+    if (existingIndex >= 0) {
+        currentJournals[existingIndex] = journal;
+    } else {
+        currentJournals.push(journal);
+    }
+    
+    // Update textarea
+    document.getElementById('journalInput').value = JSON.stringify(currentJournals, null, 2);
+    
+    // Clear inputs
+    document.getElementById('journalId').value = '';
+    document.getElementById('journalTitle').value = '';
+    document.getElementById('journalRefs').value = '';
+    
+    updateJournalList();
+}
+
+function updateJournalList() {
+    const container = document.getElementById('journalList');
+    container.innerHTML = '';
+    
+    if (currentJournals.length === 0) {
+        container.innerHTML = '<p class="info-text">No journals added yet</p>';
+        return;
+    }
+    
+    currentJournals.forEach((journal, index) => {
+        const item = document.createElement('div');
+        item.className = 'journal-item';
+        item.innerHTML = `
+            <div class="journal-item-content">
+                <strong>${journal.id}</strong>: ${journal.title}
+                <span class="journal-refs">(${journal.references.length} references)</span>
+            </div>
+            <button onclick="removeJournal(${index})" class="remove-btn">🗑️</button>
+        `;
+        container.appendChild(item);
+    });
+}
+
+function removeJournal(index) {
+    currentJournals.splice(index, 1);
+    document.getElementById('journalInput').value = JSON.stringify(currentJournals, null, 2);
+    updateJournalList();
+}
+
+async function analyzeJournals() {
+    // Parse input
+    const inputText = document.getElementById('journalInput').value.trim();
+    
+    let journals = currentJournals;
+    
+    if (inputText) {
+        try {
+            journals = JSON.parse(inputText);
+        } catch (e) {
+            showError('Invalid JSON format! Please check your input.');
+            return;
+        }
+    }
+    
+    if (journals.length === 0) {
+        showError('Please add some journals first!');
+        return;
+    }
+    
+    // Reset display
+    hideAllJournal();
+    showJournalStatus('Analyzing journal citations...');
+    disableAnalyzeButton(true);
+    
+    try {
+        const response = await fetch('/analyze-journals', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ journals: journals })
+        });
+        
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || 'Analysis failed');
+        }
+        
+        const data = await response.json();
+        
+        showJournalStatus('Analysis complete! Rendering visualization...');
+        
+        // Display results
+        displayJournalResults(data);
+        
+        setTimeout(() => {
+            hideJournalStatus();
+        }, 1000);
+        
+    } catch (error) {
+        console.error('Error:', error);
+        showError(error.message);
+    } finally {
+        disableAnalyzeButton(false);
+    }
+}
+
+function displayJournalResults(data) {
+    // Display statistics
+    displayJournalStats(data.stats);
+    
+    // Display graph
+    displayJournalGraph(data.nodes, data.citation_edges, data.cocitation_edges);
+    
+    // Display top journals
+    displayTopJournals(data.top_journals);
+}
+
+function displayJournalStats(stats) {
+    document.getElementById('totalJournals').textContent = stats.total_journals;
+    document.getElementById('totalCitations').textContent = stats.total_citations;
+    document.getElementById('totalCocitations').textContent = stats.total_cocitations;
+    
+    document.getElementById('journalStatsSection').classList.remove('hidden');
+}
+
+function displayJournalGraph(nodes, citationEdges, cocitationEdges) {
+    const container = document.getElementById('journalNetwork');
+    
+    // Prepare nodes
+    const visNodes = nodes.map(node => ({
+        id: node.id,
+        label: node.label,
+        value: node.value * 2,
+        title: node.title,
+        shape: 'dot',
+        color: getJournalNodeColor(node.cocitation)
+    }));
+    
+    // Prepare citation edges
+    const visCitationEdges = citationEdges.map(edge => ({
+        id: 'c_' + edge.id,
+        from: edge.from,
+        to: edge.to,
+        arrows: { to: { enabled: true, scaleFactor: 0.8 } },
+        color: { color: 'rgba(100, 150, 255, 0.6)' },
+        width: 2,
+        smooth: { type: 'cubicBezier' },
+        hidden: !showCitations
+    }));
+    
+    // Prepare co-citation edges
+    const visCocitationEdges = cocitationEdges.map(edge => ({
+        id: 'co_' + edge.id,
+        from: edge.from,
+        to: edge.to,
+        value: edge.value,
+        title: edge.title,
+        color: { color: 'rgba(80, 250, 123, 0.7)' },
+        width: edge.value,
+        dashes: true,
+        smooth: { type: 'continuous' },
+        hidden: !showCocitations
+    }));
+    
+    const data = {
+        nodes: visNodes,
+        edges: [...visCitationEdges, ...visCocitationEdges]
+    };
+    
+    const options = {
+        nodes: {
+            font: {
+                color: '#ffffff',
+                size: 16,
+                face: 'Arial',
+                bold: {
+                    color: '#ffffff'
+                }
+            },
+            borderWidth: 2,
+            borderWidthSelected: 4,
+            scaling: {
+                min: 15,
+                max: 60
+            }
+        },
+        edges: {
+            smooth: {
+                enabled: true,
+                type: 'continuous'
+            },
+            selectionWidth: 3
+        },
+        physics: {
+            enabled: true,
+            forceAtlas2Based: {
+                gravitationalConstant: -100,
+                centralGravity: 0.03,
+                springLength: 200,
+                springConstant: 0.08,
+                damping: 0.6,
+                avoidOverlap: 1
+            },
+            solver: 'forceAtlas2Based',
+            stabilization: {
+                enabled: true,
+                iterations: 300,
+                updateInterval: 25
+            }
+        },
+        interaction: {
+            hover: true,
+            tooltipDelay: 100,
+            navigationButtons: true,
+            keyboard: true
+        }
+    };
+    
+    journalNetwork = new vis.Network(container, data, options);
+    
+    journalNetwork.on('stabilizationIterationsDone', function() {
+        journalNetwork.setOptions({ physics: false });
+    });
+    
+    document.getElementById('journalGraphSection').classList.remove('hidden');
+}
+
+function getJournalNodeColor(cocitation) {
+    if (cocitation > 15) {
+        return {
+            background: '#ff6b9d',
+            border: '#ff1f66',
+            highlight: { background: '#ff8eb3', border: '#ff6b9d' }
+        };
+    } else if (cocitation > 8) {
+        return {
+            background: '#00d9ff',
+            border: '#00a3cc',
+            highlight: { background: '#33e0ff', border: '#00d9ff' }
+        };
+    } else if (cocitation > 4) {
+        return {
+            background: '#50fa7b',
+            border: '#2ecc71',
+            highlight: { background: '#7cff9e', border: '#50fa7b' }
+        };
+    } else if (cocitation > 0) {
+        return {
+            background: '#f1fa8c',
+            border: '#f39c12',
+            highlight: { background: '#f5ff9e', border: '#f1fa8c' }
+        };
+    } else {
+        return {
+            background: 'rgba(150, 150, 150, 0.6)',
+            border: 'rgba(100, 100, 100, 0.8)',
+            highlight: { background: 'rgba(180, 180, 180, 0.8)', border: 'rgba(150, 150, 150, 0.8)' }
+        };
+    }
+}
+
+function displayTopJournals(topJournals) {
+    const container = document.getElementById('topJournals');
+    container.innerHTML = '';
+    
+    topJournals.forEach((journal, index) => {
+        const item = document.createElement('div');
+        item.className = 'page-item';
+        
+        const rank = document.createElement('div');
+        rank.className = 'page-rank';
+        rank.textContent = `#${index + 1}`;
+        
+        const info = document.createElement('div');
+        info.className = 'page-info';
+        
+        const title = document.createElement('div');
+        title.className = 'page-domain';
+        title.textContent = journal.label;
+        
+        const id = document.createElement('div');
+        id.className = 'page-url';
+        id.textContent = `ID: ${journal.id} | Citations: ${journal.citations}`;
+        
+        info.appendChild(title);
+        info.appendChild(id);
+        
+        const score = document.createElement('div');
+        score.className = 'page-score';
+        score.textContent = `Co-Citation: ${journal.cocitation}`;
+        
+        item.appendChild(rank);
+        item.appendChild(info);
+        item.appendChild(score);
+        
+        container.appendChild(item);
+    });
+    
+    document.getElementById('journalResultsSection').classList.remove('hidden');
+}
+
+function toggleEdgeType(type) {
+    if (type === 'citation') {
+        showCitations = !showCitations;
+        document.getElementById('citationBtn').classList.toggle('active');
+    } else {
+        showCocitations = !showCocitations;
+        document.getElementById('cocitationBtn').classList.toggle('active');
+    }
+    
+    if (journalNetwork) {
+        const edges = journalNetwork.body.data.edges;
+        edges.forEach(edge => {
+            if (edge.id.toString().startsWith('c_')) {
+                journalNetwork.body.data.edges.update({
+                    id: edge.id,
+                    hidden: !showCitations
+                });
+            } else if (edge.id.toString().startsWith('co_')) {
+                journalNetwork.body.data.edges.update({
+                    id: edge.id,
+                    hidden: !showCocitations
+                });
+            }
+        });
+    }
+}
+
+function showJournalStatus(message) {
+    document.getElementById('journalStatusText').textContent = message;
+    document.getElementById('journalStatusSection').classList.remove('hidden');
+    document.getElementById('journalProgressFill').style.width = '70%';
+}
+
+function hideJournalStatus() {
+    document.getElementById('journalStatusSection').classList.add('hidden');
+}
+
+function hideAllJournal() {
+    document.getElementById('journalStatusSection').classList.add('hidden');
+    document.getElementById('journalStatsSection').classList.add('hidden');
+    document.getElementById('journalGraphSection').classList.add('hidden');
+    document.getElementById('journalResultsSection').classList.add('hidden');
+}
+
+function disableAnalyzeButton(disabled) {
+    const btn = document.getElementById('analyzeBtn');
+    const btnText = document.getElementById('analyzeBtnText');
+    const btnLoader = document.getElementById('analyzeBtnLoader');
+    
+    btn.disabled = disabled;
+    
+    if (disabled) {
+        btnText.classList.add('hidden');
+        btnLoader.classList.remove('hidden');
+    } else {
+        btnText.classList.remove('hidden');
+        btnLoader.classList.add('hidden');
+    }
+}

@@ -1,209 +1,245 @@
-# Web Crawling & PageRank Analysis
+# Web Analysis & Journal Co-Citation System
 
-Project mata kuliah Pencarian & Penambangan Web
+Aplikasi web untuk analisis website menggunakan web crawler & PageRank, serta analisis ko-sitasi jurnal ilmiah.
 
-## Fitur
-- Web crawling dengan ekstraksi URL otomatis
-- Visualisasi graph network interaktif
-- Perhitungan PageRank algorithm
-- Modern responsive UI
+## 📋 Fitur
 
-## Teknologi
-- Python 3.x
-- Flask (Web Framework)
-- BeautifulSoup4 (Web Scraping)
-- NetworkX (Graph & PageRank)
-- Vis.js (Graph Visualization)
+### 1. Web Crawler & PageRank Analysis
+- Crawling website dengan depth dan limit yang dapat dikonfigurasi
+- Visualisasi graph koneksi antar website
+- Perhitungan PageRank untuk menentukan website paling penting
+- Interactive graph visualization dengan Vis.js
 
-## Quick Start
+### 2. Journal Co-Citation Analysis
+- Input data jurnal dan referensinya
+- Analisis ko-sitasi antar jurnal
+- Visualisasi citation network dan co-citation links
+- Ranking jurnal berdasarkan co-citation score
+- Interactive graph dengan toggle citation/co-citation
 
-### 1. Install Dependencies
+## 🚀 Cara Menjalankan dengan Docker
+
+### Prasyarat
+- Docker dan Docker Compose terinstal
+- Port yang akan digunakan tersedia (default: 5000)
+
+### Langkah 1: Build Docker Image
 ```bash
-pip install -r requirements.txt
+docker-compose build
 ```
 
-### 2. Jalankan Aplikasi
+### Langkah 2: Jalankan Container
 ```bash
-python app.py
+docker-compose up -d
 ```
 
-### 3. Buka Browser
+### Langkah 3: Akses Aplikasi
+Buka browser dan akses:
 ```
 http://localhost:5000
 ```
 
-## Cara Penggunaan
-
-1. Input URL website (contoh: wikipedia.org)
-2. Klik "Start Crawling"
-3. Tunggu proses selesai (2-4 menit)
-4. Lihat visualisasi:
-   - Graph network dengan nodes & edges
-   - Statistics (Total URLs, Links)
-   - Top 10 ranking berdasarkan PageRank
-
-## Graph Controls
-
-- **Zoom:** Scroll mouse
-- **Pan:** Klik & drag
-- **Select:** Klik node
-- **Detail:** Hover pada node
-
-## Konfigurasi
-
-Edit `app.py` line 27-29:
-```python
-max_depth=2      # Kedalaman crawling (0-3)
-max_urls=100     # Maksimal URLs (20-200)
-timeout=3        # Timeout per request (detik)
+### Melihat Logs
+```bash
+docker-compose logs -f
 ```
 
-**Recommended:**
-- Laptop biasa: depth=1, urls=50
-- Laptop bagus: depth=2, urls=100
-
-## Alur Aplikasi (Flow)
-
-### 1. Input & Validasi
-```
-User input URL → Validasi format → Tambah https:// jika perlu
+### Stop Container
+```bash
+docker-compose down
 ```
 
-### 2. Web Crawling (DFS Algorithm)
-```
-Start URL → Download HTML → Parse dengan BeautifulSoup
-         → Ekstrak semua <a href="...">
-         → Filter URL valid (http/https)
-         → Simpan ke graph (adjacency list)
-         → Recursive: crawl setiap link yang ditemukan
-         → Stop jika: depth limit OR max URLs tercapai
-```
+## 🔧 Konfigurasi Port untuk Mahasiswa
 
-### 3. Graph Building
-```
-Graph struktur: {
-  "https://wikipedia.org": ["https://en.wikipedia.org", "https://commons.wikimedia.org"],
-  "https://en.wikipedia.org": ["https://wikipedia.org"]
-}
+Jika aplikasi akan di-deploy di server yang sama untuk beberapa mahasiswa, ubah port di file `docker-compose.yml`:
 
-Representasi: Adjacency List (Dictionary of Sets)
+```yaml
+ports:
+  - "5001:5000"  # Mahasiswa 1
+  # atau
+  - "5002:5000"  # Mahasiswa 2
+  # atau
+  - "5003:5000"  # Mahasiswa 3
+  # dst...
 ```
 
-### 4. PageRank Calculation
-```
-Graph → Convert to NetworkX DiGraph
-      → Iterasi PageRank formula (max 100 iterasi)
-      → Konvergensi nilai
-      → Return score untuk setiap URL
-```
+Kemudian akses di:
+- Mahasiswa 1: `http://server-ip:5001`
+- Mahasiswa 2: `http://server-ip:5002`
+- Mahasiswa 3: `http://server-ip:5003`
 
-### 5. Visualisasi
-```
-Data → Format nodes & edges untuk Vis.js
-     → Vis.js render dengan force-directed layout
-     → Physics simulation (repulsion, spring, gravity)
-     → User dapat zoom, pan, klik node
+## 📦 Cara Menjalankan Tanpa Docker
+
+### Install Dependencies
+```bash
+pip install -r requirements.txt
 ```
 
-### 6. Hasil
-```
-Display:
-- Statistics (Total URLs, Total Links, Max Depth)
-- Interactive graph network
-- Top 10 ranking berdasarkan PageRank
+### Jalankan Aplikasi
+```bash
+python app.py
 ```
 
----
+## 🎯 Cara Penggunaan
 
-## Penjelasan Istilah
+### Web Crawler
+1. Klik tab "Web Crawler & PageRank"
+2. Masukkan URL website (contoh: wikipedia.org)
+3. Klik "Start Crawling"
+4. Tunggu proses crawling selesai
+5. Lihat visualisasi graph dan ranking PageRank
 
-### Statistics
+### Journal Analysis
+1. Klik tab "Journal Co-Citation Analysis"
+2. Pilih salah satu cara input:
+   - **Manual**: Isi form untuk menambahkan jurnal satu per satu
+   - **JSON**: Paste data JSON dengan format:
+     ```json
+     [
+       {
+         "id": "J1",
+         "title": "Judul Jurnal",
+         "references": ["J2", "J3", "J4"]
+       }
+     ]
+     ```
+   - **Sample Data**: Klik "Load Sample Data" untuk contoh
+3. Klik "Analyze Co-Citation"
+4. Lihat visualisasi network dan ranking ko-sitasi
 
-**Total URLs**
-- Jumlah halaman website yang berhasil dikunjungi/crawl
-- Contoh: 85 URLs = sistem sudah mengunjungi 85 halaman web
-- Setiap URL unik dihitung 1 kali (tidak ada duplikat)
+## 🧮 Penjelasan Ko-Sitasi
 
-**Total Links**
-- Jumlah total koneksi/tautan yang ditemukan
-- Contoh: 342 links = ada 342 link yang menghubungkan antar website
-- 1 halaman bisa punya banyak outbound links ke halaman lain
-- Formula: Sum of all edges in graph
+**Ko-Sitasi (Co-Citation)** adalah metrik yang mengukur seberapa sering dua jurnal dikutip bersama-sama oleh jurnal lain.
 
-**Max Depth**
-- Kedalaman maksimal crawling dari starting URL
-- Depth 0 = hanya halaman utama
-- Depth 1 = halaman utama + semua link dari halaman utama
-- Depth 2 = depth 1 + semua link dari halaman depth 1
-- Contoh: Depth 2 berarti crawl 2 level dari starting point
+**Contoh:**
+- Jurnal A mengutip Jurnal X dan Y
+- Jurnal B mengutip Jurnal X dan Y
+- Maka Jurnal X dan Y memiliki ko-sitasi = 2
 
-### Graph Visualization
+**Interpretasi:**
+- Ko-sitasi tinggi = kedua jurnal sering dikutip bersama
+- Menunjukkan kedekatan topik atau relevansi antar jurnal
+- Berguna untuk analisis bibliometrik dan pemetaan ilmu pengetahuan
 
-**Node (Titik)**
-- Representasi 1 website/halaman
-- Ukuran node = PageRank score (besar = penting)
-- Warna = Tingkat kepentingan (pink = tinggi, abu = rendah)
-- Label = Domain name
+## 🛠️ Teknologi yang Digunakan
 
-**Edge (Garis/Panah)**
-- Representasi link dari website A ke website B
-- Arah panah = arah link (A → B berarti A punya link ke B)
-- Semakin banyak edges = semakin terhubung
+- **Backend**: Python, Flask
+- **Web Crawling**: BeautifulSoup, Requests
+- **Graph Analysis**: NetworkX, NumPy
+- **Frontend**: HTML, CSS, JavaScript
+- **Visualization**: Vis.js Network
+- **Containerization**: Docker, Docker Compose
 
-**PageRank Score**
-- Nilai 0.0 - 1.0 (semakin tinggi = semakin penting)
-- Ditentukan oleh: jumlah inbound links & kualitas links
-- Website dengan banyak inbound links dari website penting = score tinggi
+## 📂 Struktur Project
 
----
-
-## Algoritma PageRank
-
-Formula:
-```
-PR(A) = (1-d) + d × Σ(PR(Ti)/C(Ti))
-```
-
-**Keterangan:**
-- PR(A) = PageRank website A
-- d = Damping factor (0.85) = probabilitas user klik link
-- Ti = Website yang punya link ke A
-- C(Ti) = Jumlah outbound links dari Ti
-
-**Konsep:**
-- Website dengan banyak inbound links = ranking tinggi
-- Link dari website penting = nilai lebih tinggi
-- Iteratif sampai konvergen (biasanya 50-100 iterasi)
-
-**Analogi:**
-Seperti voting: Jika banyak website "vote" (link) ke website A, maka A dianggap penting. Vote dari website terkenal nilainya lebih besar.
-
-## Troubleshooting
-
-**Problem:** Port 5000 sudah dipakai  
-**Solusi:** Edit `app.py` → ganti `port=5000` jadi `port=5001`
-
-**Problem:** Crawling lambat  
-**Solusi:** Kurangi `max_urls` dan `max_depth`
-
-**Problem:** Website gagal di-crawl  
-**Solusi:** Gunakan wikipedia.org atau python.org
-
-## Website Recommended untuk Demo
-- wikipedia.org (terbaik)
-- python.org
-- github.com
-
-## Struktur Project
 ```
 PPW PROJECT/
-├── app.py              # Flask server
-├── crawler.py          # Crawler & PageRank
-├── test_crawler.py     # Testing script
-├── requirements.txt    # Dependencies
+├── app.py                 # Main Flask application
+├── crawler.py             # Web crawler & PageRank
+├── journal_analyzer.py    # Journal co-citation analyzer
+├── requirements.txt       # Python dependencies
+├── Dockerfile            # Docker configuration
+├── docker-compose.yml    # Docker Compose configuration
 ├── templates/
-│   └── index.html      # Frontend
-└── static/
-    ├── style.css       # Styling
-    └── script.js       # JavaScript
+│   └── index.html        # Main HTML template
+├── static/
+│   ├── style.css         # Styling
+│   └── script.js         # Frontend logic
+└── README.md            # Documentation
 ```
+
+## 🔍 API Endpoints
+
+- `GET /` - Halaman utama
+- `POST /crawl` - Endpoint untuk web crawling
+- `POST /analyze-journals` - Endpoint untuk analisis jurnal
+- `GET /health` - Health check
+
+## 📊 Statistik yang Ditampilkan
+
+### Web Crawler
+- **Total URLs**: Jumlah halaman yang berhasil di-crawl
+- **Total Links**: Jumlah koneksi antar website
+- **Max Depth**: Kedalaman maksimal crawling
+
+### Journal Analysis
+- **Total Journals**: Jumlah jurnal dalam dataset
+- **Total Citations**: Jumlah total sitasi
+- **Co-Citations**: Jumlah pasangan ko-sitasi yang ditemukan
+
+## 🎨 Fitur Visualisasi
+
+### Web Crawler Graph
+- Node size berdasarkan PageRank score
+- Warna gradient berdasarkan importance (pink = tinggi, abu = rendah)
+- Interactive: zoom, pan, click, hover
+- Physics simulation untuk layout otomatis
+
+### Journal Citation Network
+- Toggle untuk show/hide citation dan co-citation links
+- Citation links (biru, solid) menunjukkan sitasi langsung
+- Co-citation links (hijau, dashed) menunjukkan ko-sitasi
+- Node size berdasarkan citation frequency
+
+## 🐳 Docker Commands
+
+```bash
+# Build image
+docker-compose build
+
+# Start containers
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop containers
+docker-compose down
+
+# Rebuild and restart
+docker-compose up -d --build
+
+# Remove all (containers, volumes, images)
+docker-compose down -v --rmi all
+```
+
+## 📈 Tips Deployment
+
+1. **Ubah Port**: Edit `docker-compose.yml` untuk setiap mahasiswa
+2. **Resource Limits**: Tambahkan limits di docker-compose jika perlu
+3. **Environment**: Set `FLASK_ENV=production` untuk production
+4. **Logging**: Volumes sudah disiapkan untuk logging
+5. **Health Check**: Otomatis cek kesehatan aplikasi setiap 30 detik
+
+## 🔒 Security Notes
+
+- Aplikasi menggunakan User-Agent untuk menghindari blocking
+- Timeout 3 detik untuk setiap request
+- Max URLs dan depth dibatasi untuk mencegah overload
+- Health check endpoint untuk monitoring
+
+## 👥 Kontributor
+
+Mata Kuliah: Pencarian & Penambangan Web
+
+## 📄 Lisensi
+
+Project ini dibuat untuk keperluan akademis.
+
+---
+
+**Note**: Pastikan untuk mengubah port di `docker-compose.yml` sebelum deploy jika ada multiple instance di server yang sama!
+
+## 🆘 Troubleshooting
+
+**Problem:** Port sudah digunakan  
+**Solusi:** Ubah port di `docker-compose.yml` (misalnya 5001:5000)
+
+**Problem:** Docker build gagal  
+**Solusi:** Pastikan Docker Desktop running dan koneksi internet stabil
+
+**Problem:** Aplikasi tidak bisa diakses  
+**Solusi:** Cek dengan `docker-compose ps` apakah container running
+
+**Problem:** Crawling lambat  
+**Solusi:** Kurangi `max_urls` dan `max_depth` di `crawler.py`
