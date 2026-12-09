@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Crawling & PageRank Analysis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Vis.js untuk visualisasi graph -->
+    <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>Web Crawling & PageRank Analysis</h1>
+            <p>Mata Kuliah: Pencarian & Penambangan Web</p>
+        </header>
+
+        <!-- Input Section -->
+        <div class="input-section">
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    id="urlInput" 
+                    placeholder="Masukkan URL website (contoh: wikipedia.org)"
+                    value="wikipedia.org"
+                />
+                <button id="crawlBtn" onclick="startCrawl()">
+                    <span id="btnText">Start Crawling</span>
+                    <span id="btnLoader" class="hidden">Processing...</span>
+                </button>
+            </div>
+            <p class="info-text">
+                Depth: 2 levels | Max URLs: 100 | Optimized for performance
+            </p>
+        </div>
+
+        <!-- Status Section -->
+        <div id="statusSection" class="status-section hidden">
+            <div class="status-card">
+                <h3>Crawling Status</h3>
+                <p id="statusText">Initiating web crawler...</p>
+                <div class="progress-bar">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Section -->
+        <div id="statsSection" class="stats-section hidden">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalUrls">0</div>
+                    <div class="stat-label">Total URLs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalLinks">0</div>
+                    <div class="stat-label">Total Links</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="maxDepth">0</div>
+                    <div class="stat-label">Max Depth</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Graph Visualization -->
+        <div id="graphSection" class="graph-section hidden">
+            <h2>Website Network Graph</h2>
+            <div id="network" class="network-container"></div>
+            <div class="legend">
+                <h4>Legend</h4>
+                <p>Node size represents PageRank importance</p>
+                <p>Arrows show link direction between websites</p>
+                <p>Colors indicate different clusters</p>
+            </div>
+        </div>
+
+        <!-- PageRank Results -->
+        <div id="resultsSection" class="results-section hidden">
+            <h2>Top 10 Websites by PageRank</h2>
+            <div id="topPages" class="top-pages"></div>
+        </div>
+
+
+        <!-- Error Section -->
+        <div id="errorSection" class="error-section hidden">
+            <div class="error-card">
+                <h3>Error</h3>
+                <p id="errorText"></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
