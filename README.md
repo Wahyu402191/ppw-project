@@ -1,245 +1,117 @@
-# Web Analysis & Journal Co-Citation System
+# Web Analysis & Bibliometric System
 
-Aplikasi web untuk analisis website menggunakan web crawler & PageRank, serta analisis ko-sitasi jurnal ilmiah.
+Aplikasi web untuk analisis website crawling dengan PageRank dan analisis ko-sitasi jurnal ilmiah.
 
-## 📋 Fitur
+## Fitur
 
-### 1. Web Crawler & PageRank Analysis
-- Crawling website dengan depth dan limit yang dapat dikonfigurasi
-- Visualisasi graph koneksi antar website
-- Perhitungan PageRank untuk menentukan website paling penting
-- Interactive graph visualization dengan Vis.js
+### 1. Web Crawler & PageRank
+Melakukan crawling website untuk menganalisis struktur link dan menghitung PageRank dari setiap halaman.
+
+**Alur:**
+- Input URL website
+- Sistem crawl hingga depth 2 (max 100 URLs)
+- Ekstrak link antar halaman
+- Hitung PageRank menggunakan NetworkX
+- Visualisasi graph interaktif
+- Tampilkan top 10 website berdasarkan PageRank
 
 ### 2. Journal Co-Citation Analysis
-- Input data jurnal dan referensinya
-- Analisis ko-sitasi antar jurnal
-- Visualisasi citation network dan co-citation links
-- Ranking jurnal berdasarkan co-citation score
-- Interactive graph dengan toggle citation/co-citation
+Menganalisis pola ko-sitasi antar jurnal untuk menemukan hubungan dan cluster dalam literatur ilmiah.
 
-## 🚀 Cara Menjalankan dengan Docker
+**Alur:**
+- Input data jurnal dan referensinya (JSON format)
+- Hitung citation dan co-citation matrix
+- Clustering menggunakan Louvain algorithm
+- Hitung centrality metrics (Betweenness, PageRank, Degree)
+- Visualisasi network dengan cluster colors
+- Analisis cluster dan ranking jurnal
 
-### Prasyarat
-- Docker dan Docker Compose terinstal
-- Port yang akan digunakan tersedia (default: 5000)
+## Kebutuhan Sistem
 
-### Langkah 1: Build Docker Image
-```bash
-docker-compose build
+- Python 3.11+
+- Docker & Docker Compose (untuk deployment)
+- Browser modern (Chrome, Firefox)
+
+## Dependencies
+
+```
+Flask>=3.0.0
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
+networkx>=3.2.0
+numpy>=1.24.0
+gunicorn>=21.2.0
 ```
 
-### Langkah 2: Jalankan Container
+## Cara Menjalankan
+
+### Dengan Docker
 ```bash
 docker-compose up -d
 ```
+Akses: http://localhost:9030
 
-### Langkah 3: Akses Aplikasi
-Buka browser dan akses:
-```
-http://localhost:5000
-```
-
-### Melihat Logs
-```bash
-docker-compose logs -f
-```
-
-### Stop Container
-```bash
-docker-compose down
-```
-
-## 🔧 Konfigurasi Port untuk Mahasiswa
-
-Jika aplikasi akan di-deploy di server yang sama untuk beberapa mahasiswa, ubah port di file `docker-compose.yml`:
-
-```yaml
-ports:
-  - "5001:5000"  # Mahasiswa 1
-  # atau
-  - "5002:5000"  # Mahasiswa 2
-  # atau
-  - "5003:5000"  # Mahasiswa 3
-  # dst...
-```
-
-Kemudian akses di:
-- Mahasiswa 1: `http://server-ip:5001`
-- Mahasiswa 2: `http://server-ip:5002`
-- Mahasiswa 3: `http://server-ip:5003`
-
-## 📦 Cara Menjalankan Tanpa Docker
-
-### Install Dependencies
+### Tanpa Docker
 ```bash
 pip install -r requirements.txt
-```
-
-### Jalankan Aplikasi
-```bash
 python app.py
 ```
+Akses: http://localhost:5000
 
-## 🎯 Cara Penggunaan
-
-### Web Crawler
-1. Klik tab "Web Crawler & PageRank"
-2. Masukkan URL website (contoh: wikipedia.org)
-3. Klik "Start Crawling"
-4. Tunggu proses crawling selesai
-5. Lihat visualisasi graph dan ranking PageRank
-
-### Journal Analysis
-1. Klik tab "Journal Co-Citation Analysis"
-2. Pilih salah satu cara input:
-   - **Manual**: Isi form untuk menambahkan jurnal satu per satu
-   - **JSON**: Paste data JSON dengan format:
-     ```json
-     [
-       {
-         "id": "J1",
-         "title": "Judul Jurnal",
-         "references": ["J2", "J3", "J4"]
-       }
-     ]
-     ```
-   - **Sample Data**: Klik "Load Sample Data" untuk contoh
-3. Klik "Analyze Co-Citation"
-4. Lihat visualisasi network dan ranking ko-sitasi
-
-## 🧮 Penjelasan Ko-Sitasi
-
-**Ko-Sitasi (Co-Citation)** adalah metrik yang mengukur seberapa sering dua jurnal dikutip bersama-sama oleh jurnal lain.
-
-**Contoh:**
-- Jurnal A mengutip Jurnal X dan Y
-- Jurnal B mengutip Jurnal X dan Y
-- Maka Jurnal X dan Y memiliki ko-sitasi = 2
-
-**Interpretasi:**
-- Ko-sitasi tinggi = kedua jurnal sering dikutip bersama
-- Menunjukkan kedekatan topik atau relevansi antar jurnal
-- Berguna untuk analisis bibliometrik dan pemetaan ilmu pengetahuan
-
-## 🛠️ Teknologi yang Digunakan
-
-- **Backend**: Python, Flask
-- **Web Crawling**: BeautifulSoup, Requests
-- **Graph Analysis**: NetworkX, NumPy
-- **Frontend**: HTML, CSS, JavaScript
-- **Visualization**: Vis.js Network
-- **Containerization**: Docker, Docker Compose
-
-## 📂 Struktur Project
+## Struktur Project
 
 ```
-PPW PROJECT/
-├── app.py                 # Main Flask application
-├── crawler.py             # Web crawler & PageRank
-├── journal_analyzer.py    # Journal co-citation analyzer
-├── requirements.txt       # Python dependencies
-├── Dockerfile            # Docker configuration
-├── docker-compose.yml    # Docker Compose configuration
+├── app.py                  # Main Flask application
+├── crawler.py              # Web crawler & PageRank
+├── journal_analyzer.py     # Journal co-citation analyzer
+├── requirements.txt        # Python dependencies
+├── Dockerfile             
+├── docker-compose.yml      # Port 9030
 ├── templates/
-│   └── index.html        # Main HTML template
+│   └── index.html         
 ├── static/
-│   ├── style.css         # Styling
-│   └── script.js         # Frontend logic
-└── README.md            # Documentation
+│   ├── style.css          
+│   └── script.js          
+└── README.md
 ```
 
-## 🔍 API Endpoints
+## Format Input Jurnal
 
-- `GET /` - Halaman utama
-- `POST /crawl` - Endpoint untuk web crawling
-- `POST /analyze-journals` - Endpoint untuk analisis jurnal
-- `GET /health` - Health check
-
-## 📊 Statistik yang Ditampilkan
-
-### Web Crawler
-- **Total URLs**: Jumlah halaman yang berhasil di-crawl
-- **Total Links**: Jumlah koneksi antar website
-- **Max Depth**: Kedalaman maksimal crawling
-
-### Journal Analysis
-- **Total Journals**: Jumlah jurnal dalam dataset
-- **Total Citations**: Jumlah total sitasi
-- **Co-Citations**: Jumlah pasangan ko-sitasi yang ditemukan
-
-## 🎨 Fitur Visualisasi
-
-### Web Crawler Graph
-- Node size berdasarkan PageRank score
-- Warna gradient berdasarkan importance (pink = tinggi, abu = rendah)
-- Interactive: zoom, pan, click, hover
-- Physics simulation untuk layout otomatis
-
-### Journal Citation Network
-- Toggle untuk show/hide citation dan co-citation links
-- Citation links (biru, solid) menunjukkan sitasi langsung
-- Co-citation links (hijau, dashed) menunjukkan ko-sitasi
-- Node size berdasarkan citation frequency
-
-## 🐳 Docker Commands
-
-```bash
-# Build image
-docker-compose build
-
-# Start containers
-docker-compose up -d
-
-# View logs
-docker-compose logs -f
-
-# Stop containers
-docker-compose down
-
-# Rebuild and restart
-docker-compose up -d --build
-
-# Remove all (containers, volumes, images)
-docker-compose down -v --rmi all
+```json
+[
+  {
+    "id": "J1",
+    "title": "Machine Learning in Healthcare",
+    "references": ["J5", "J6", "J7"]
+  },
+  {
+    "id": "J2",
+    "title": "Deep Learning Applications",
+    "references": ["J5", "J6", "J8"]
+  }
+]
 ```
 
-## 📈 Tips Deployment
+**Field:**
+- `id`: Identifier unik jurnal
+- `title`: Judul jurnal
+- `references`: Array ID jurnal yang dikutip
 
-1. **Ubah Port**: Edit `docker-compose.yml` untuk setiap mahasiswa
-2. **Resource Limits**: Tambahkan limits di docker-compose jika perlu
-3. **Environment**: Set `FLASK_ENV=production` untuk production
-4. **Logging**: Volumes sudah disiapkan untuk logging
-5. **Health Check**: Otomatis cek kesehatan aplikasi setiap 30 detik
+## Teknologi
 
-## 🔒 Security Notes
+- **Backend**: Flask
+- **Graph Analysis**: NetworkX
+- **Web Scraping**: BeautifulSoup
+- **Visualization**: Vis.js
+- **Clustering**: Louvain Algorithm
+- **Deployment**: Docker
 
-- Aplikasi menggunakan User-Agent untuk menghindari blocking
-- Timeout 3 detik untuk setiap request
-- Max URLs dan depth dibatasi untuk mencegah overload
-- Health check endpoint untuk monitoring
+## Port Configuration
 
-## 👥 Kontributor
+- Development: 5000
+- Production (Docker): 9030
 
-Mata Kuliah: Pencarian & Penambangan Web
+## Repository
 
-## 📄 Lisensi
-
-Project ini dibuat untuk keperluan akademis.
-
----
-
-**Note**: Pastikan untuk mengubah port di `docker-compose.yml` sebelum deploy jika ada multiple instance di server yang sama!
-
-## 🆘 Troubleshooting
-
-**Problem:** Port sudah digunakan  
-**Solusi:** Ubah port di `docker-compose.yml` (misalnya 5001:5000)
-
-**Problem:** Docker build gagal  
-**Solusi:** Pastikan Docker Desktop running dan koneksi internet stabil
-
-**Problem:** Aplikasi tidak bisa diakses  
-**Solusi:** Cek dengan `docker-compose ps` apakah container running
-
-**Problem:** Crawling lambat  
-**Solusi:** Kurangi `max_urls` dan `max_depth` di `crawler.py`
+https://github.com/Wahyu402191/ppw-project.git
