@@ -92,40 +92,68 @@
         <!-- Journal Analysis Tab -->
         <div id="journal-tab" class="tab-content">
             <div class="input-section">
-                <h3 class="section-title">Input Journal Data</h3>
-                <div class="journal-input-container">
-                    <textarea 
-                        id="journalInput" 
-                        placeholder="Paste journal data in JSON format or use the form below..."
-                        rows="8"
-                    ></textarea>
-                    <button onclick="loadSampleData()" class="secondary-button">Load Sample Data</button>
+                <h3 class="section-title">Search Scientific Papers</h3>
+                <p class="info-text">Search papers from OpenAlex database (20M+ papers)</p>
+                <div class="input-group">
+                    <input 
+                        type="text" 
+                        id="keywordInput" 
+                        placeholder="Enter keyword (e.g., machine learning, deep learning)"
+                        value="machine learning"
+                    />
+                    <input 
+                        type="number" 
+                        id="maxResults" 
+                        placeholder="Max"
+                        value="15"
+                        min="5"
+                        max="50"
+                        style="width: 100px;"
+                    />
+                    <button id="fetchBtn" onclick="fetchPapers()" class="primary-button">
+                        <span id="fetchBtnText">Fetch Papers</span>
+                        <span id="fetchBtnLoader" class="hidden">Fetching...</span>
+                    </button>
                 </div>
-                
-                <div class="manual-input-section">
-                    <h4>Add Journals Manually</h4>
-                    <div class="form-group">
-                        <input type="text" id="journalId" placeholder="Journal ID (e.g., J1)">
-                        <input type="text" id="journalTitle" placeholder="Journal Title">
-                        <input type="text" id="journalRefs" placeholder="References (comma-separated, e.g., J2,J3,J4)">
-                        <button onclick="addJournalManual()" class="add-button">Add Journal</button>
-                    </div>
-                    <div id="journalList" class="journal-list"></div>
-                </div>
-
-                <button id="analyzeBtn" onclick="analyzeJournals()" class="primary-button large">
-                    <span id="analyzeBtnText">Analyze Co-Citation</span>
-                    <span id="analyzeBtnLoader" class="hidden">Analyzing...</span>
-                </button>
+                <p class="info-text">Will fetch real scientific papers and their references from OpenAlex</p>
             </div>
 
-            <div id="journalStatusSection" class="status-section hidden">
+            <div id="fetchStatusSection" class="status-section hidden">
                 <div class="status-card">
-                    <h3>Analysis Status</h3>
-                    <p id="journalStatusText">Processing journals...</p>
+                    <h3>Fetching Status</h3>
+                    <p id="fetchStatusText">Connecting to OpenAlex API...</p>
                     <div class="progress-bar">
-                        <div id="journalProgressFill" class="progress-fill"></div>
+                        <div id="fetchProgressFill" class="progress-fill"></div>
                     </div>
+                </div>
+            </div>
+
+            <div id="paperStatsSection" class="stats-section hidden">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalPapers">0</div>
+                        <div class="stat-label">Papers Found</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalReferences">0</div>
+                        <div class="stat-label">References</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalConnections">0</div>
+                        <div class="stat-label">Connections</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="paperGraphSection" class="graph-section hidden">
+                <h2 class="section-title">Citation Network Graph</h2>
+                <p class="info-text">Blue nodes = Fetched papers | Gray nodes = References | Arrows = Citations</p>
+                <div id="paperNetwork" class="network-container"></div>
+                <div class="legend">
+                    <h4>Network Legend</h4>
+                    <p>Blue nodes: Papers matching your search</p>
+                    <p>Gray nodes: Referenced papers</p>
+                    <p>Arrows show citation direction (paper cites reference)</p>
                 </div>
             </div>
 
@@ -158,8 +186,27 @@
                 </div>
             </div>
 
+            <div id="analyzeSection" class="input-section hidden">
+                <h3 class="section-title">Step 2: Analyze Co-Citation</h3>
+                <p class="info-text">Papers fetched successfully. Click below to analyze co-citation patterns.</p>
+                <button id="analyzeBtn" onclick="analyzeFetchedPapers()" class="primary-button large">
+                    <span id="analyzeBtnText">Analyze Co-Citation</span>
+                    <span id="analyzeBtnLoader" class="hidden">Analyzing...</span>
+                </button>
+            </div>
+
+            <div id="journalStatusSection" class="status-section hidden">
+                <div class="status-card">
+                    <h3>Analysis Status</h3>
+                    <p id="journalStatusText">Processing journals...</p>
+                    <div class="progress-bar">
+                        <div id="journalProgressFill" class="progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+
             <div id="journalGraphSection" class="graph-section hidden">
-                <h2 class="section-title">Journal Citation Network</h2>
+                <h2 class="section-title">Co-Citation Network</h2>
                 <div class="graph-controls">
                     <button onclick="toggleEdgeType('citation')" class="control-btn active" id="citationBtn">
                         Citation Links

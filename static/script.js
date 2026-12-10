@@ -1,6 +1,8 @@
 let network = null;
 let journalNetwork = null;
+let paperNetwork = null;
 let currentJournals = [];
+let currentPapers = [];
 let showCitations = true;
 let showCocitations = true;
 
@@ -326,190 +328,7 @@ document.getElementById('urlInput').addEventListener('keypress', function(e) {
 });
 
 
-// ============= JOURNAL ANALYSIS FUNCTIONS =============
-
-function loadSampleData() {
-    const sampleData = [
-        {
-            id: "J1",
-            title: "Machine Learning in Healthcare",
-            references: ["J5", "J6", "J7"]
-        },
-        {
-            id: "J2",
-            title: "Deep Learning Applications",
-            references: ["J5", "J6", "J8"]
-        },
-        {
-            id: "J3",
-            title: "Neural Networks for Image Recognition",
-            references: ["J5", "J7", "J9"]
-        },
-        {
-            id: "J4",
-            title: "Natural Language Processing",
-            references: ["J6", "J8", "J10"]
-        },
-        {
-            id: "J5",
-            title: "Introduction to Artificial Intelligence",
-            references: []
-        },
-        {
-            id: "J6",
-            title: "Statistical Learning Theory",
-            references: []
-        },
-        {
-            id: "J7",
-            title: "Computer Vision Fundamentals",
-            references: []
-        },
-        {
-            id: "J8",
-            title: "Pattern Recognition Methods",
-            references: []
-        },
-        {
-            id: "J9",
-            title: "Convolutional Neural Networks",
-            references: ["J5", "J7"]
-        },
-        {
-            id: "J10",
-            title: "Recurrent Neural Networks",
-            references: ["J5", "J6"]
-        }
-    ];
-    
-    document.getElementById('journalInput').value = JSON.stringify(sampleData, null, 2);
-    currentJournals = sampleData;
-    updateJournalList();
-}
-
-function addJournalManual() {
-    const id = document.getElementById('journalId').value.trim();
-    const title = document.getElementById('journalTitle').value.trim();
-    const refs = document.getElementById('journalRefs').value.trim();
-    
-    if (!id || !title) {
-        showError('Please fill in Journal ID and Title!');
-        return;
-    }
-    
-    const references = refs ? refs.split(',').map(r => r.trim()) : [];
-    
-    const journal = {
-        id: id,
-        title: title,
-        references: references
-    };
-    
-    // Check if journal already exists
-    const existingIndex = currentJournals.findIndex(j => j.id === id);
-    if (existingIndex >= 0) {
-        currentJournals[existingIndex] = journal;
-    } else {
-        currentJournals.push(journal);
-    }
-    
-    // Update textarea
-    document.getElementById('journalInput').value = JSON.stringify(currentJournals, null, 2);
-    
-    // Clear inputs
-    document.getElementById('journalId').value = '';
-    document.getElementById('journalTitle').value = '';
-    document.getElementById('journalRefs').value = '';
-    
-    updateJournalList();
-}
-
-function updateJournalList() {
-    const container = document.getElementById('journalList');
-    container.innerHTML = '';
-    
-    if (currentJournals.length === 0) {
-        container.innerHTML = '<p class="info-text">No journals added yet</p>';
-        return;
-    }
-    
-    currentJournals.forEach((journal, index) => {
-        const item = document.createElement('div');
-        item.className = 'journal-item';
-        item.innerHTML = `
-            <div class="journal-item-content">
-                <strong>${journal.id}</strong>: ${journal.title}
-                <span class="journal-refs">(${journal.references.length} references)</span>
-            </div>
-            <button onclick="removeJournal(${index})" class="remove-btn">🗑️</button>
-        `;
-        container.appendChild(item);
-    });
-}
-
-function removeJournal(index) {
-    currentJournals.splice(index, 1);
-    document.getElementById('journalInput').value = JSON.stringify(currentJournals, null, 2);
-    updateJournalList();
-}
-
-async function analyzeJournals() {
-    // Parse input
-    const inputText = document.getElementById('journalInput').value.trim();
-    
-    let journals = currentJournals;
-    
-    if (inputText) {
-        try {
-            journals = JSON.parse(inputText);
-        } catch (e) {
-            showError('Invalid JSON format! Please check your input.');
-            return;
-        }
-    }
-    
-    if (journals.length === 0) {
-        showError('Please add some journals first!');
-        return;
-    }
-    
-    // Reset display
-    hideAllJournal();
-    showJournalStatus('Analyzing journal citations...');
-    disableAnalyzeButton(true);
-    
-    try {
-        const response = await fetch('/analyze-journals', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ journals: journals })
-        });
-        
-        if (!response.ok) {
-            const error = await response.json();
-            throw new Error(error.error || 'Analysis failed');
-        }
-        
-        const data = await response.json();
-        
-        showJournalStatus('Analysis complete! Rendering visualization...');
-        
-        // Display results
-        displayJournalResults(data);
-        
-        setTimeout(() => {
-            hideJournalStatus();
-        }, 1000);
-        
-    } catch (error) {
-        console.error('Error:', error);
-        showError(error.message);
-    } finally {
-        disableAnalyzeButton(false);
-    }
-}
+// ============= JOURNAL ANALYSIS FUNCTIONS (REMOVED - NOW USING OPENALEX) =============
 
 function displayJournalResults(data) {
     // Display statistics with new metrics
@@ -844,3 +663,264 @@ function disableAnalyzeButton(disabled) {
         btnLoader.classList.add('hidden');
     }
 }
+
+
+// ============= OPENALEX PAPER FETCHING =============
+
+async function fetchPapers() {
+    const keyword = document.getElementById('keywordInput').value.trim();
+    const maxResults = parseInt(document.getElementById('maxResults').value) || 15;
+    
+    if (!keyword) {
+        showError('Please enter a keyword!');
+        return;
+    }
+    
+    // Reset displays
+    hideAllPapers();
+    showFetchStatus('Connecting to OpenAlex API...');
+    disableFetchButton(true);
+    
+    try {
+        const response = await fetch('/fetch-papers', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ 
+                keyword: keyword,
+                max_results: maxResults
+            })
+        });
+        
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || 'Failed to fetch papers');
+        }
+        
+        const data = await response.json();
+        currentPapers = data.papers;
+        
+        showFetchStatus('Papers fetched! Building graph...');
+        
+        // Display paper stats
+        displayPaperStats(data.stats);
+        
+        // Display citation graph
+        displayPaperGraph(data.nodes, data.edges);
+        
+        // Show analyze button
+        document.getElementById('analyzeSection').classList.remove('hidden');
+        
+        setTimeout(() => {
+            hideFetchStatus();
+        }, 1000);
+        
+    } catch (error) {
+        console.error('Error:', error);
+        showError(error.message);
+    } finally {
+        disableFetchButton(false);
+    }
+}
+
+function displayPaperStats(stats) {
+    document.getElementById('totalPapers').textContent = stats.total_papers;
+    document.getElementById('totalReferences').textContent = stats.total_references;
+    document.getElementById('totalConnections').textContent = stats.total_edges;
+    
+    document.getElementById('paperStatsSection').classList.remove('hidden');
+}
+
+function displayPaperGraph(nodes, edges) {
+    const container = document.getElementById('paperNetwork');
+    
+    // Prepare nodes with different colors for papers vs references
+    const visNodes = nodes.map(node => {
+        const isPaper = node.type === 'paper';
+        return {
+            id: node.id,
+            label: node.label,
+            title: node.title,
+            shape: 'dot',
+            size: isPaper ? 25 : 15,
+            color: {
+                background: isPaper ? '#3B82F6' : '#94A3B8',
+                border: isPaper ? '#1E40AF' : '#64748B',
+                highlight: {
+                    background: isPaper ? '#60A5FA' : '#CBD5E1',
+                    border: isPaper ? '#3B82F6' : '#94A3B8'
+                }
+            },
+            font: {
+                color: '#1F2937',
+                size: isPaper ? 14 : 12
+            }
+        };
+    });
+    
+    // Prepare edges
+    const visEdges = edges.map(edge => ({
+        id: edge.id,
+        from: edge.from,
+        to: edge.to,
+        arrows: { to: { enabled: true, scaleFactor: 0.7 } },
+        color: { color: '#64748B', opacity: 0.5 },
+        width: 2,
+        smooth: { type: 'cubicBezier' }
+    }));
+    
+    const data = {
+        nodes: visNodes,
+        edges: visEdges
+    };
+    
+    const options = {
+        nodes: {
+            font: {
+                face: 'Inter, system-ui, sans-serif'
+            },
+            borderWidth: 2,
+            shadow: {
+                enabled: true,
+                color: 'rgba(0,0,0,0.15)',
+                size: 8,
+                x: 2,
+                y: 2
+            }
+        },
+        edges: {
+            smooth: {
+                enabled: true,
+                type: 'cubicBezier',
+                roundness: 0.5
+            }
+        },
+        physics: {
+            enabled: true,
+            forceAtlas2Based: {
+                gravitationalConstant: -80,
+                centralGravity: 0.015,
+                springLength: 180,
+                springConstant: 0.05,
+                damping: 0.6,
+                avoidOverlap: 0.8
+            },
+            solver: 'forceAtlas2Based',
+            stabilization: {
+                enabled: true,
+                iterations: 300,
+                updateInterval: 25
+            }
+        },
+        interaction: {
+            hover: true,
+            tooltipDelay: 100,
+            navigationButtons: true,
+            keyboard: true
+        }
+    };
+    
+    paperNetwork = new vis.Network(container, data, options);
+    
+    paperNetwork.on('stabilizationIterationsDone', function() {
+        paperNetwork.setOptions({ physics: { enabled: false } });
+    });
+    
+    document.getElementById('paperGraphSection').classList.remove('hidden');
+}
+
+async function analyzeFetchedPapers() {
+    if (!currentPapers || currentPapers.length === 0) {
+        showError('No papers to analyze. Please fetch papers first!');
+        return;
+    }
+    
+    // Convert papers to journal format
+    const journals = currentPapers.map(paper => ({
+        id: paper.id,
+        title: paper.title,
+        references: paper.references
+    }));
+    
+    // Hide paper graph, show analysis
+    document.getElementById('analyzeSection').classList.add('hidden');
+    showJournalStatus('Analyzing co-citation patterns...');
+    disableAnalyzeButton(true);
+    
+    try {
+        const response = await fetch('/analyze-journals', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ journals: journals })
+        });
+        
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || 'Analysis failed');
+        }
+        
+        const data = await response.json();
+        
+        showJournalStatus('Analysis complete!');
+        
+        // Display results
+        displayJournalResults(data);
+        
+        setTimeout(() => {
+            hideJournalStatus();
+        }, 1000);
+        
+    } catch (error) {
+        console.error('Error:', error);
+        showError(error.message);
+    } finally {
+        disableAnalyzeButton(false);
+    }
+}
+
+function showFetchStatus(message) {
+    document.getElementById('fetchStatusText').textContent = message;
+    document.getElementById('fetchStatusSection').classList.remove('hidden');
+    document.getElementById('fetchProgressFill').style.width = '70%';
+}
+
+function hideFetchStatus() {
+    document.getElementById('fetchStatusSection').classList.add('hidden');
+}
+
+function hideAllPapers() {
+    document.getElementById('fetchStatusSection').classList.add('hidden');
+    document.getElementById('paperStatsSection').classList.add('hidden');
+    document.getElementById('paperGraphSection').classList.add('hidden');
+    document.getElementById('analyzeSection').classList.add('hidden');
+    document.getElementById('journalStatsSection').classList.add('hidden');
+    document.getElementById('journalGraphSection').classList.add('hidden');
+    document.getElementById('clusterSection').classList.add('hidden');
+    document.getElementById('journalResultsSection').classList.add('hidden');
+}
+
+function disableFetchButton(disabled) {
+    const btn = document.getElementById('fetchBtn');
+    const btnText = document.getElementById('fetchBtnText');
+    const btnLoader = document.getElementById('fetchBtnLoader');
+    
+    btn.disabled = disabled;
+    
+    if (disabled) {
+        btnText.classList.add('hidden');
+        btnLoader.classList.remove('hidden');
+    } else {
+        btnText.classList.remove('hidden');
+        btnLoader.classList.add('hidden');
+    }
+}
+
+// Event listener for Enter key on keyword input
+document.getElementById('keywordInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        fetchPapers();
+    }
+});

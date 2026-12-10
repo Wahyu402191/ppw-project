@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, jsonify
 from crawler import WebCrawler
 from journal_analyzer import JournalAnalyzer
+from openalex_fetcher import OpenAlexFetcher
 import json
 
 app = Flask(__name__)
@@ -26,9 +27,9 @@ def crawl():
         
         # Inisialisasi crawler dengan parameter aman
         crawler = WebCrawler(
-            max_depth=2,      # Depth 2 untuk koneksi lebih baik
-            max_urls=100,     # Max 100 URLs untuk graph lebih dense
-            timeout=3         # Timeout 3 detik untuk lebih cepat
+            max_depth=2,
+            max_urls=100,
+            timeout=3
         )
         
         # Mulai crawling
@@ -39,6 +40,50 @@ def crawl():
         results = crawler.get_results()
         
         return jsonify(results)
+    
+    except Exception as e:
+        print(f"Error: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/fetch-papers', methods=['POST'])
+def fetch_papers():
+    """Endpoint untuk fetch papers dari OpenAlex"""
+    try:
+        data = request.get_json()
+        keyword = data.get('keyword', '')
+        max_results = data.get('max_results', 20)
+        
+        if not keyword:
+            return jsonify({'error': 'Keyword tidak boleh kosong'}), 400
+        
+        # Fetch dari OpenAlex
+        fetcher = OpenAlexFetcher()
+        papers = fetcher.search_papers(keyword, max_results)
+        
+        if not papers:
+            return jsonify({'error': 'Tidak ada paper ditemukan'}), 404
+        
+        # Get all reference IDs
+        all_ref_ids = set()
+        for paper in papers:
+            all_ref_ids.update(paper['references'])
+        
+        # Fetch reference details
+        ref_details = fetcher.fetch_reference_details(list(all_ref_ids))
+        
+        # Prepare graph data
+        nodes, edges = fetcher.prepare_graph_data(papers, ref_details)
+        
+        return jsonify({
+            'papers': papers,
+            'nodes': nodes,
+            'edges': edges,
+            'stats': {
+                'total_papers': len(papers),
+                'total_references': len(all_ref_ids),
+                'total_edges': len(edges)
+            }
+        })
     
     except Exception as e:
         print(f"Error: {str(e)}")
