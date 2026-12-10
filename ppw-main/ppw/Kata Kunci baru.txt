@@ -1,0 +1,16 @@
+Penerapan Extractive Text Summarization Berbasis Sentence-BERT pada Artikel Berita Sepakbola
+
+Query Boolean (English, untuk Scopus / Web of Science / ScienceDirect):
+(
+  ("extractive text summarization" OR "extractive summarization" OR "text summarization" OR "news summarization")
+  AND
+  ("Sentence-BERT" OR "SBERT" OR "Sentence BERT")
+)
+OR
+(
+  ("extractive text summarization" OR "extractive summarization" OR "news summarization")
+  AND
+  "BERT"
+  AND
+  ("football" OR "soccer" OR "sports" OR "news article*")
+)

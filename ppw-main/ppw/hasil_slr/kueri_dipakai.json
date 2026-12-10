@@ -1,0 +1,12 @@
+{
+  "tahun_mulai": 2021,
+  "tahun_akhir": 2026,
+  "scopus": "TITLE-ABS-KEY(((\"extractive text summarization\" OR \"extractive summarization\" OR \"text summarization\" OR \"news summarization\") AND (\"Sentence-BERT\" OR \"SBERT\" OR \"Sentence BERT\")) OR ((\"extractive text summarization\" OR \"extractive summarization\" OR \"news summarization\") AND \"BERT\" AND (\"football\" OR \"soccer\" OR \"sports\" OR \"news article*\"))) AND (DOCTYPE(ar) OR DOCTYPE(cp)) AND LANGUAGE(english)",
+  "wos": "(TS=(\"extractive text summarization\" OR \"extractive summarization\" OR \"text summarization\" OR \"news summarization\") AND TS=(\"Sentence-BERT\" OR SBERT OR \"Sentence BERT\")) OR (TS=(\"extractive text summarization\" OR \"extractive summarization\" OR \"news summarization\") AND TS=BERT AND TS=(football OR soccer OR sport* OR \"news article*\"))",
+  "sciencedirect": [
+    {
+      "title": "\"extractive summarization\" OR \"text summarization\" OR \"news summarization\" OR \"Sentence-BERT\" OR \"SBERT\"",
+      "qs": "(\"Sentence-BERT\" OR \"SBERT\" OR \"BERT\") AND (\"extractive\" OR \"football\" OR \"soccer\" OR \"news\")"
+    }
+  ]
+}

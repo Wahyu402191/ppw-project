@@ -512,8 +512,11 @@ async function analyzeJournals() {
 }
 
 function displayJournalResults(data) {
-    // Display statistics
+    // Display statistics with new metrics
     displayJournalStats(data.stats);
+    
+    // Display cluster analysis
+    displayClusterAnalysis(data.cluster_summary);
     
     // Display graph
     displayJournalGraph(data.nodes, data.citation_edges, data.cocitation_edges);
@@ -526,21 +529,71 @@ function displayJournalStats(stats) {
     document.getElementById('totalJournals').textContent = stats.total_journals;
     document.getElementById('totalCitations').textContent = stats.total_citations;
     document.getElementById('totalCocitations').textContent = stats.total_cocitations;
+    document.getElementById('numClusters').textContent = stats.num_clusters;
+    document.getElementById('modularity').textContent = stats.modularity.toFixed(3);
+    document.getElementById('networkDensity').textContent = stats.network_density.toFixed(3);
     
     document.getElementById('journalStatsSection').classList.remove('hidden');
+}
+
+function displayClusterAnalysis(clusters) {
+    const container = document.getElementById('clusterSummary');
+    container.innerHTML = '';
+    
+    if (!clusters || clusters.length === 0) {
+        container.innerHTML = '<p class="info-text">No cluster data available</p>';
+        return;
+    }
+    
+    clusters.forEach(cluster => {
+        const clusterCard = document.createElement('div');
+        clusterCard.className = 'cluster-card';
+        
+        const clusterHeader = document.createElement('div');
+        clusterHeader.className = 'cluster-header';
+        clusterHeader.innerHTML = `
+            <span class="cluster-id">Cluster ${cluster.cluster_id}</span>
+            <span class="cluster-size">${cluster.size} journals</span>
+        `;
+        
+        const clusterBody = document.createElement('div');
+        clusterBody.className = 'cluster-body';
+        clusterBody.innerHTML = `
+            <div class="cluster-metric">
+                <span class="metric-label">Total Co-Citation:</span>
+                <span class="metric-value">${cluster.total_cocitation}</span>
+            </div>
+            <div class="cluster-metric">
+                <span class="metric-label">Avg. Citations:</span>
+                <span class="metric-value">${cluster.avg_citations.toFixed(2)}</span>
+            </div>
+            <div class="cluster-members">
+                <strong>Top Members:</strong>
+                <ul>
+                    ${cluster.top_members.map(m => `<li>${m}</li>`).join('')}
+                </ul>
+            </div>
+        `;
+        
+        clusterCard.appendChild(clusterHeader);
+        clusterCard.appendChild(clusterBody);
+        container.appendChild(clusterCard);
+    });
+    
+    document.getElementById('clusterSection').classList.remove('hidden');
 }
 
 function displayJournalGraph(nodes, citationEdges, cocitationEdges) {
     const container = document.getElementById('journalNetwork');
     
-    // Prepare nodes
+    // Prepare nodes with cluster-based colors
     const visNodes = nodes.map(node => ({
         id: node.id,
         label: node.label,
         value: node.value * 2,
-        title: node.title,
+        title: node.title, // Already formatted with cluster, betweenness, pagerank info
         shape: 'dot',
-        color: getJournalNodeColor(node.cocitation)
+        color: getJournalNodeColor(node.cluster || 1, node.cocitation)
     }));
     
     // Prepare citation edges
@@ -549,7 +602,7 @@ function displayJournalGraph(nodes, citationEdges, cocitationEdges) {
         from: edge.from,
         to: edge.to,
         arrows: { to: { enabled: true, scaleFactor: 0.8 } },
-        color: { color: 'rgba(100, 150, 255, 0.6)' },
+        color: { color: '#64748B', opacity: 0.5 },
         width: 2,
         smooth: { type: 'cubicBezier' },
         hidden: !showCitations
@@ -562,9 +615,9 @@ function displayJournalGraph(nodes, citationEdges, cocitationEdges) {
         to: edge.to,
         value: edge.value,
         title: edge.title,
-        color: { color: 'rgba(80, 250, 123, 0.7)' },
-        width: edge.value,
-        dashes: true,
+        color: { color: '#10B981', opacity: 0.6 },
+        width: Math.min(edge.value, 8),
+        dashes: [5, 5],
         smooth: { type: 'continuous' },
         hidden: !showCocitations
     }));
@@ -577,93 +630,118 @@ function displayJournalGraph(nodes, citationEdges, cocitationEdges) {
     const options = {
         nodes: {
             font: {
-                color: '#ffffff',
-                size: 16,
-                face: 'Arial',
+                color: '#1F2937',
+                size: 13,
+                face: 'Inter, system-ui, sans-serif',
                 bold: {
-                    color: '#ffffff'
+                    color: '#111827',
+                    size: 14
                 }
             },
             borderWidth: 2,
-            borderWidthSelected: 4,
+            borderWidthSelected: 3,
+            shadow: {
+                enabled: true,
+                color: 'rgba(0,0,0,0.15)',
+                size: 8,
+                x: 2,
+                y: 2
+            },
             scaling: {
                 min: 15,
-                max: 60
+                max: 60,
+                label: {
+                    enabled: true,
+                    min: 12,
+                    max: 16
+                }
             }
         },
         edges: {
             smooth: {
                 enabled: true,
-                type: 'continuous'
+                type: 'continuous',
+                roundness: 0.5
             },
             selectionWidth: 3
         },
         physics: {
             enabled: true,
             forceAtlas2Based: {
-                gravitationalConstant: -100,
-                centralGravity: 0.03,
-                springLength: 200,
-                springConstant: 0.08,
-                damping: 0.6,
-                avoidOverlap: 1
+                gravitationalConstant: -120,
+                centralGravity: 0.015,
+                springLength: 220,
+                springConstant: 0.06,
+                damping: 0.7,
+                avoidOverlap: 0.9
             },
             solver: 'forceAtlas2Based',
             stabilization: {
                 enabled: true,
-                iterations: 300,
-                updateInterval: 25
+                iterations: 400,
+                updateInterval: 25,
+                fit: true
             }
         },
         interaction: {
             hover: true,
-            tooltipDelay: 100,
+            tooltipDelay: 80,
             navigationButtons: true,
-            keyboard: true
+            keyboard: true,
+            multiselect: true
+        },
+        layout: {
+            improvedLayout: true,
+            clusterThreshold: 150
         }
     };
     
     journalNetwork = new vis.Network(container, data, options);
     
     journalNetwork.on('stabilizationIterationsDone', function() {
-        journalNetwork.setOptions({ physics: false });
+        journalNetwork.setOptions({ physics: { enabled: false } });
+    });
+    
+    journalNetwork.on('click', function(params) {
+        if (params.nodes.length > 0) {
+            const nodeId = params.nodes[0];
+            const node = nodes.find(n => n.id === nodeId);
+            if (node) {
+                console.log('Selected journal:', node);
+                // Could add modal or side panel with detailed info
+            }
+        }
     });
     
     document.getElementById('journalGraphSection').classList.remove('hidden');
 }
 
-function getJournalNodeColor(cocitation) {
-    if (cocitation > 15) {
-        return {
-            background: '#ff6b9d',
-            border: '#ff1f66',
-            highlight: { background: '#ff8eb3', border: '#ff6b9d' }
-        };
-    } else if (cocitation > 8) {
-        return {
-            background: '#00d9ff',
-            border: '#00a3cc',
-            highlight: { background: '#33e0ff', border: '#00d9ff' }
-        };
-    } else if (cocitation > 4) {
-        return {
-            background: '#50fa7b',
-            border: '#2ecc71',
-            highlight: { background: '#7cff9e', border: '#50fa7b' }
-        };
-    } else if (cocitation > 0) {
-        return {
-            background: '#f1fa8c',
-            border: '#f39c12',
-            highlight: { background: '#f5ff9e', border: '#f1fa8c' }
-        };
-    } else {
-        return {
-            background: 'rgba(150, 150, 150, 0.6)',
-            border: 'rgba(100, 100, 100, 0.8)',
-            highlight: { background: 'rgba(180, 180, 180, 0.8)', border: 'rgba(150, 150, 150, 0.8)' }
-        };
-    }
+function getJournalNodeColor(cluster, cocitation) {
+    // Cluster-based color palette (similar to teman but different shades)
+    const clusterColors = [
+        { bg: '#3B82F6', border: '#1E40AF' },  // Blue
+        { bg: '#10B981', border: '#047857' },  // Green
+        { bg: '#F59E0B', border: '#D97706' },  // Orange
+        { bg: '#8B5CF6', border: '#6D28D9' },  // Purple
+        { bg: '#EF4444', border: '#B91C1C' },  // Red
+        { bg: '#14B8A6', border: '#0F766E' },  // Teal
+        { bg: '#F97316', border: '#C2410C' },  // Deep Orange
+        { bg: '#EC4899', border: '#BE185D' },  // Pink
+        { bg: '#6366F1', border: '#4338CA' },  // Indigo
+        { bg: '#84CC16', border: '#4D7C0F' },  // Lime
+    ];
+    
+    const colorIndex = (cluster - 1) % clusterColors.length;
+    const color = clusterColors[colorIndex];
+    
+    // Intensity based on co-citation score
+    const alpha = Math.min(1, 0.6 + (cocitation / 50) * 0.4);
+    
+    return {
+        background: color.bg,
+        border: color.border,
+        highlight: { background: color.border, border: color.bg }
+    };
 }
 
 function displayTopJournals(topJournals) {
@@ -747,6 +825,7 @@ function hideAllJournal() {
     document.getElementById('journalStatusSection').classList.add('hidden');
     document.getElementById('journalStatsSection').classList.add('hidden');
     document.getElementById('journalGraphSection').classList.add('hidden');
+    document.getElementById('clusterSection').classList.add('hidden');
     document.getElementById('journalResultsSection').classList.add('hidden');
 }
 

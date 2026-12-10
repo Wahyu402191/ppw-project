@@ -638,3 +638,265 @@ header p {
         flex-direction: column;
     }
 }
+
+
+/* Enhanced Styles - Professional & Clean */
+
+.subtitle {
+    font-size: 1.05rem;
+    opacity: 0.75;
+    margin-top: 0.5rem;
+    font-weight: 400;
+}
+
+.course-badge {
+    display: inline-block;
+    background: rgba(59, 130, 246, 0.12);
+    color: #2563EB;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    margin-top: 12px;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1.2rem;
+    color: #1F2937;
+    letter-spacing: -0.02em;
+}
+
+.tab-icon {
+    font-size: 1.3em;
+    margin-right: 8px;
+}
+
+.tab-label {
+    font-weight: 600;
+}
+
+/* Stats Grid Extended */
+.stats-grid-extended {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+/* Cluster Analysis Section */
+.cluster-section {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    backdrop-filter: blur(10px);
+}
+
+.cluster-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 20px;
+}
+
+.cluster-card {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid rgba(102, 126, 234, 0.2);
+    transition: all 0.3s ease;
+}
+
+.cluster-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.2);
+    border-color: rgba(102, 126, 234, 0.4);
+}
+
+.cluster-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid rgba(102, 126, 234, 0.3);
+}
+
+.cluster-id {
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: #667eea;
+}
+
+.cluster-size {
+    background: rgba(102, 126, 234, 0.2);
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.cluster-body {
+    color: #CBD5E1;
+}
+
+.cluster-metric {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.metric-label {
+    font-weight: 500;
+    opacity: 0.8;
+}
+
+.metric-value {
+    font-weight: 700;
+    color: #667eea;
+}
+
+.cluster-members {
+    margin-top: 16px;
+}
+
+.cluster-members strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #E2E8F0;
+}
+
+.cluster-members ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.cluster-members li {
+    padding: 6px 0 6px 20px;
+    position: relative;
+    font-size: 0.9rem;
+    opacity: 0.9;
+    line-height: 1.4;
+}
+
+.cluster-members li:before {
+    content: "▸";
+    position: absolute;
+    left: 0;
+    color: #667eea;
+}
+
+/* Button Enhancements */
+.primary-button {
+    padding: 14px 32px;
+    font-size: 1.05em;
+    font-weight: 600;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    letter-spacing: 0.3px;
+}
+
+.primary-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+}
+
+.primary-button.large {
+    width: 100%;
+    padding: 16px;
+    margin-top: 25px;
+    font-size: 1.1em;
+}
+
+.secondary-button {
+    padding: 12px 24px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border: 2px solid rgba(102, 126, 234, 0.4);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+    align-self: flex-end;
+}
+
+.secondary-button:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(102, 126, 234, 0.6);
+}
+
+.add-button {
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: all 0.3s ease;
+}
+
+.add-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 20px rgba(16, 185, 129, 0.4);
+}
+
+/* Legend Enhancements */
+.legend-citation,
+.legend-cocitation {
+    display: inline-block;
+    width: 40px;
+    height: 3px;
+    vertical-align: middle;
+    margin-right: 8px;
+}
+
+.legend-citation {
+    background: #64748B;
+}
+
+.legend-cocitation {
+    background: #10B981;
+    background-image: repeating-linear-gradient(
+        90deg,
+        #10B981,
+        #10B981 5px,
+        transparent 5px,
+        transparent 10px
+    );
+}
+
+/* Dark mode adjustments */
+@media (prefers-color-scheme: dark) {
+    .section-title {
+        color: #F9FAFB;
+    }
+    
+    .course-badge {
+        background: rgba(59, 130, 246, 0.2);
+        color: #93C5FD;
+    }
+}
+
+/* Responsive enhancements */
+@media (max-width: 768px) {
+    .stats-grid-extended {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .cluster-summary {
+        grid-template-columns: 1fr;
+    }
+    
+    .section-title {
+        font-size: 1.3rem;
+    }
+}

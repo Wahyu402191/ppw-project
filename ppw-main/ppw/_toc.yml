@@ -1,0 +1,23 @@
+# Table of contents
+# Learn more at https://jupyterbook.org/customize/toc.html
+
+format: jb-book
+root: intro
+chapters:
+- file: pengantarwebmining
+- file: crawlingdata
+- file: preprocessing
+  sections:
+    - file: Skipgram
+- file: klasifikasi
+- file: graf
+- file: crawling_pagerank
+- file: crawling_slr
+- file: analisis_kositasi_slr
+#   sections:
+#     - file: crawl
+#     - file: preProcessing
+#     - file: knnRegression
+#     - file: knnRegressionPart2
+# - file: voiceDetection
+# - file: fishClassification
